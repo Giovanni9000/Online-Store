@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shop – Urban Threads</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</head>
+<body>
+  <div class="navbar">
+    <h2>Urban Threads</h2>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <span id="userEmail"></span>
+      <button id="logoutBtn" style="display:none">Logout</button>
+    </div>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+  <!-- Dark mode toggle -->
+  <div style="position:fixed; bottom:20px; right:20px; z-index:999;">
+    <button id="darkModeToggle">🌙 Dark Mode</button>
+  </div>
+  <script>
+    const darkToggle = document.getElementById('darkModeToggle');
+    if(darkToggle) {
+      if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+      darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+      });
+    }
+    // Load products
+    const grid = document.getElementById('productGrid');
+    db.collection('products').get().then(snapshot => {
+      if(snapshot.empty) grid.innerHTML = '<p>No products yet. Add some in Firebase.</p>';
+      else {
+        grid.innerHTML = '';
+        snapshot.forEach(doc => {
+          const p = doc.data();
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          card.innerHTML = `
+            <img src="${p.imageURL}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p>$${p.price}</p>
+            <button class="add-cart" data-id="${doc.id}" data-name="${p.name}" data-price="${p.price}">Add to Cart</button>
+          `;
+          grid.appendChild(card);
+        });
+        document.querySelectorAll('.add-cart').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if(!auth.currentUser) { alert('Please login first'); location.href='login.html'; return; }
+            addToCart({ id: btn.dataset.id, name: btn.dataset.name, price: parseFloat(btn.dataset.price) });
+          });
+        });
+      }
+    }).catch(err => console.error(err));
+  </script>
+</body>
+</html>

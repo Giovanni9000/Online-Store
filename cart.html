@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart – Urban Threads</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</head>
+<body>
+  <div class="navbar">
+    <h2>Urban Threads</h2>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <span id="userEmail"></span>
+      <button id="logoutBtn" style="display:none">Logout</button>
+    </div>
+  </div>
+  <div style="padding:30px">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <h3 id="totalPrice"></h3>
+  </div>
+  <!-- Dark mode toggle -->
+  <div style="position:fixed; bottom:20px; right:20px; z-index:999;">
+    <button id="darkModeToggle">🌙 Dark Mode</button>
+  </div>
+  <script>
+    const darkToggle = document.getElementById('darkModeToggle');
+    if(darkToggle) {
+      if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+      darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+      });
+    }
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById('cartItems');
+      const totalSpan = document.getElementById('totalPrice');
+      if(cart.length === 0) {
+        container.innerHTML = '<p>Cart is empty</p>';
+        totalSpan.innerText = 'Total: $0';
+        return;
+      }
+      let total = 0;
+      let html = '<ul style="list-style:none;">';
+      cart.forEach(item => {
+        total += item.price * item.quantity;
+        html += `<li style="margin:10px 0; border-bottom:1px solid #ddd; padding:5px;">
+                   ${item.name} x${item.quantity} - $${(item.price * item.quantity).toFixed(2)}
+                   <button onclick="removeFromCart('${item.id}')">Remove</button>
+                 </li>`;
+      });
+      html += '</ul>';
+      container.innerHTML = html;
+      totalSpan.innerText = `Total: $${total.toFixed(2)}`;
+    }
+    renderCart();
+  </script>
+</body>
+</html>

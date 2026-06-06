@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Urban Threads – Home</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</head>
+<body>
+  <div class="navbar">
+    <h2>Urban Threads</h2>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+      <span id="userEmail"></span>
+      <button id="logoutBtn" style="display:none">Logout</button>
+    </div>
+  </div>
+  <div style="text-align:center; padding:50px">
+    <h1>Welcome to Urban Threads</h1>
+    <p>Trendy streetwear for young adults</p>
+    <a href="shop.html"><button>Shop Now</button></a>
+  </div>
+  <!-- Dark mode toggle (janky fixed position) -->
+  <div style="position:fixed; bottom:20px; right:20px; z-index:999;">
+    <button id="darkModeToggle">🌙 Dark Mode</button>
+  </div>
+  <script>
+    const darkToggle = document.getElementById('darkModeToggle');
+    if(darkToggle) {
+      if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+      darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+      });
+    }
+  </script>
+</body>
+</html>
